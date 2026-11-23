@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       ],
+    }, {
+      // the brochure flipbook is framed by /brochure; a later matching entry overrides the same header keys above
+      source: '/brochure/flipbook/:path*',
+      headers: [
+        { key: 'Content-Security-Policy', value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      ],
     }];
   },
 };

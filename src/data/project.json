@@ -285,6 +285,7 @@
     ]
   },
   "brochure": {
-    "src": "/brochure/60-perry-cross.pdf"
+    "src": "/brochure/flipbook/index.html",
+    "cover": "/brochure/flipbook/pages/page-01.webp"
   }
 }

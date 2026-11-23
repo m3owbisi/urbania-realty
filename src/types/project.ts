@@ -13,7 +13,7 @@ export interface Project {
   tour: { background: string; rooms: { id: string; label: string }[] };
   amenities: { background: string };
   renders: { items: { id: string; label: string; src: string; portrait?: boolean }[] };
-  brochure: { src: string };
+  brochure: { src: string; cover: string };
   floorPlan: { background: string; tabs: FloorTab[] };
   elevation: { background: string };
 }

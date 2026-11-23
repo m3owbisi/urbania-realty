@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { existsSync } from 'fs';
+import { existsSync, readdirSync } from 'fs';
 import project from '@/data/project.json';
 import RenderPanel from '@/components/RenderPanel';
 import RenderScene from '@/components/RenderScene';
@@ -14,13 +14,15 @@ vi.stubGlobal('IntersectionObserver', IO);
 vi.stubGlobal('ResizeObserver', IO);
 
 describe('renders', () => {
-  it('every render exists on disk as WebP; the brochure PDF is served from the site', () => {
+  it('every render exists on disk as WebP; the brochure flipbook is served from the site', () => {
     for (const r of project.renders.items) {
       expect(r.src.endsWith('.webp')).toBe(true);
       expect(existsSync(`public${r.src}`)).toBe(true);
     }
     expect(project.renders.items.map((r) => r.id)).toEqual(['reception', 'terrace', 'banquet-1', 'banquet-2', 'gym-1', 'gym-2']);
     expect(existsSync(`public${project.brochure.src}`)).toBe(true);
+    expect(existsSync(`public${project.brochure.cover}`)).toBe(true);
+    expect(readdirSync('public/brochure/flipbook/pages').filter((f) => /^page-\d+\.webp$/.test(f))).toHaveLength(27);
     expect(existsSync('src/app/renders/page.tsx') && existsSync('src/app/brochure/page.tsx')).toBe(true);
   });
   it('pill strip selects a render and has working left/right arrows with edge fade mask', () => {

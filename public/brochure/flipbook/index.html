@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eeeae0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#211e1a" media="(prefers-color-scheme: dark)">
+  <title>60 Perry Cross | Brochure</title>
+  <link rel="preload" as="image" href="pages/page-01.webp" fetchpriority="high">
+  <link rel="stylesheet" href="flipbook.css">
+  <script src="page-text.js" defer></script>
+  <script src="flipbook.js" defer></script>
+</head>
+<body>
+  <main id="perry-flipbook" aria-label="60 Perry Cross brochure">
+    <div class="fb-stage">
+      <div class="fb-window">
+        <div class="fb-camera" aria-hidden="true">
+          <div class="fb-contact"></div>
+          <div class="fb-book"></div>
+          <div class="fb-turn-layer"></div>
+        </div>
+        <button class="fb-hit" type="button" aria-label="Zoom in" aria-describedby="fb-gesture-hint"></button>
+        <div class="fb-notice" role="status" hidden>
+          <span>A page couldn’t load.</span>
+          <button type="button" class="fb-retry">Retry</button>
+        </div>
+      </div>
+    </div>
+    <nav class="fb-footer" aria-label="Brochure navigation">
+      <button type="button" class="fb-arrow" data-turn="-1" aria-label="Previous page" disabled></button>
+      <span class="fb-count" aria-live="polite">1 / 27</span>
+      <button type="button" class="fb-arrow" data-turn="1" aria-label="Next page"></button>
+    </nav>
+    <p class="sr-only" id="fb-gesture-hint"></p>
+    <section class="sr-only fb-transcript" aria-label="Text on the displayed pages"></section>
+  </main>
+  <noscript>
+    <div class="fb-noscript">
+      <img src="pages/page-01.webp" width="1080" height="1920" alt="60 Perry Cross brochure cover">
+      <p>Enable JavaScript to turn pages.</p>
+    </div>
+  </noscript>
+</body>
+</html>
