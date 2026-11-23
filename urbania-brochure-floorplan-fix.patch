@@ -1,0 +1,323 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 31696f5..44543ff 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -256,10 +256,22 @@ h1 { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-
+ .brochure-blur { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); object-fit: cover; filter: blur(3rem) saturate(1.15) brightness(0.92); animation: render-in 0.8s ease; }
+ .brochure-bg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8rem; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55)); }  /* keeps the white watermark legible */
+ /* flipbook: react-pageflip draws the book inside .flip-stage; the stage is clipped so nothing can overflow sideways */
+-.flip-stage { position: absolute; z-index: 2; left: 0; right: 0; top: 5.25rem; bottom: calc(var(--row-y) + var(--ctl) / 2 + 0.75rem); padding-inline: 1rem; overflow: hidden; }
++/* stage = the space left after the protected UI: logos (top corners), explore tab, controls and watermark (bottom row), zoom column (right) */
++.flip-stage { position: absolute; z-index: 2; left: 0; right: 0; top: 5.25rem; bottom: calc(var(--row-y) + var(--ctl) / 2 + 0.5rem); padding-inline: calc(var(--ctl) + 1.5rem); overflow: hidden; opacity: 0; pointer-events: none; transform: scale(0.985); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
++.flip-stage.on { opacity: 1; pointer-events: auto; transform: none; }
++.flip-stage.zoomed { overflow: auto; scrollbar-width: none; }
++.flip-stage.zoomed::-webkit-scrollbar { display: none; }
++/* wide landscape: logos sit in the far corners, so the book may rise to the top edge and only keeps clear of them sideways */
++@media (min-aspect-ratio: 16/10) and (min-width: 1100px) { .flip-stage { top: 0.75rem; padding-inline: calc(var(--gutter) + 11.25rem + 1rem); } }
+ .flip-box { width: 100%; height: 100%; min-width: 0 !important; min-height: 0 !important; } /* the library sets inline minimums that would overflow a phone */
++.flip-page.loading::after { content: ''; display: block; width: 1.5rem; height: 1.5rem; margin: calc(50% * 1.78 - 0.75rem) auto 0; border: 2px solid rgba(176, 133, 56, 0.3); border-top-color: var(--ui); border-radius: 50%; animation: flip-spin 0.8s linear infinite; }
++@keyframes flip-spin { to { rotate: 360deg; } }
+ .flip-page { background: #fff; overflow: hidden; }
+ .flip-page img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; -webkit-user-select: none; }
++.flip-nav, .flip-zoom { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
++.flip-nav.on, .flip-zoom.on { opacity: 1; pointer-events: auto; }
++.flip-zoom { position: absolute; z-index: 13; right: var(--slot-right); bottom: 5.25rem; display: flex; flex-direction: column; gap: 0.625rem; } /* same column order as the floor plan: out, in, fit */
++.flip-zoom .ctl:disabled { opacity: 0.4; cursor: default; }
+ .flip-nav { position: absolute; z-index: 13; left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: calc(var(--row-y) - var(--ctl) / 2); display: flex; align-items: center; gap: 0.625rem; }
+ .flip-nav .ctl:disabled { opacity: 0.4; cursor: default; }
+ .flip-count { min-width: 4.5rem; text-align: center; color: #fff; font: 350 var(--fs-m)/1 'Gotham', var(--font-sans), sans-serif; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+@@ -267,7 +279,8 @@ h1 { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-
+ .brochure-msg a { color: var(--gold); }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  .cta, .cta svg, .ui, .chip, .tab, .explore, .explore .selector, .watermark, .ctl, .eye, .menu-tab, .menu-tab .mask { transition: none; }
++  .flip-page.loading::after { animation: none; }
++  .cta, .cta svg, .ui, .flip-stage, .flip-nav, .flip-zoom, .chip, .tab, .explore, .explore .selector, .watermark, .ctl, .eye, .menu-tab, .menu-tab .mask { transition: none; }
+   .cta:hover svg { transform: none; }
+ }
+ 
+@@ -276,41 +289,28 @@ h1 { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-
+ .fp-blur { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); object-fit: cover; filter: blur(2.5rem) brightness(0.55) saturate(1.1); }
+ .fp-stage, .fp-card { --stage-t: 5.1875rem; --stage-b: max(7.5rem, calc(var(--row-y) + var(--pill) / 2 + 0.5rem)); }
+ .fp-stage { position: absolute; z-index: 5; left: 0; right: 0; top: var(--stage-t); bottom: var(--stage-b); display: grid; place-items: center; pointer-events: none; }
+-/* card fills the space between navbar and dock, centred; --foot is the white strip for the Type toggle (plan keeps 1143:915) */
+-.fp-card { --foot: 0rem; --ch: min(calc(100dvh - var(--stage-t) - var(--stage-b)), 58rem, calc((100vw - 2 * (var(--ctl) + 1.5rem)) * 915 / 1143 + var(--foot))); position: relative; height: var(--ch); width: calc((var(--ch) - var(--foot)) * 1143 / 915); animation: render-in 0.4s ease; pointer-events: auto; }
+-.fp-card.foot { --foot: max(3.5rem, calc(var(--pill) + 0.75rem)); background: #fff; border-radius: 1.25rem; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45); }
+-.fp-card.foot .zoom { bottom: var(--foot); }
+-.fp-card.foot .zoom-box { border-radius: 1.25rem 1.25rem 0 0; box-shadow: none; }
+-.fp-card .seg { position: absolute; z-index: 4; left: 50%; bottom: calc((var(--foot) - var(--pill)) / 2); translate: -50% 0; }
++/* card fills the space between navbar and dock, centred (plan keeps 1143:915); the Type toggle floats on the plan, bottom centre */
++.fp-card { --ch: min(calc(100dvh - var(--stage-t) - var(--stage-b)), 58rem, calc((100vw - 2 * (var(--ctl) + 1.5rem)) * 915 / 1143)); position: relative; height: var(--ch); width: calc(var(--ch) * 1143 / 915); animation: render-in 0.4s ease; pointer-events: auto; }
++.fp-card .seg { position: absolute; z-index: 4; left: 50%; bottom: 0.625rem; translate: -50% 0; }
+ .zoom { position: absolute; inset: 0; }
+ .zoom.big { position: fixed; inset: 0; }
+ html.fp-zoomed .fp-stage { z-index: 30; }
+ html.fp-zoomed .fp-card .seg { visibility: hidden; }
+-.fp-card.foot .zoom.big { bottom: 0; }
+ .zoom-box { position: absolute; inset: 0; overflow: hidden; border-radius: 1.25rem; background: #fff; touch-action: none; cursor: zoom-in; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45); user-select: none; -webkit-user-select: none; }
+ .zoom-box.zoomed { cursor: grab; }
+ .zoom-box.zoomed:active { cursor: grabbing; }
+ .zoom-layer { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+ .fp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+-/* card view: a vertical column outside the plan, to its right. Expanded / fullscreen: one compact row, bottom right, ending in Minimize */
++/* one vertical column, top to bottom: out, in, expand / minimize, back (unit plan only). Card: outside the plan, to its right. Expanded: bottom right of the screen. Same buttons in both. */
+ .zoom-ctl { position: absolute; z-index: 3; left: calc(100% + 0.75rem); bottom: 0; display: flex; flex-direction: column; gap: 0.625rem; }
+-.zoom.big .zoom-ctl { left: auto; flex-direction: row; gap: 0.375rem; }
++.zoom.big .zoom-ctl { left: auto; right: calc(1rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
+ .zoom-ctl .ctl:disabled { opacity: 0.4; cursor: default; }
+ .fp-tabs { width: auto; gap: 7px; }
+ .fp-tabs .chip-floor { width: auto; min-width: 5.5rem; padding-inline: 1rem; white-space: nowrap; }
+-/* Back is a bare icon on the white plan; the zoom controls reuse the site's .ctl look */
+-.fp-card .zoom-back { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: #1a1a1a; }
+-.fp-card .zoom-back:hover, .fp-card .zoom-back:focus-visible { background: none; color: var(--gold); }
+-.fp-card .zoom-back svg { width: 1.25rem; height: 1.25rem; }
+-.zoom-back { position: absolute; z-index: 3; bottom: 1rem; left: 1rem; width: auto; min-width: var(--ctl); padding: 0 0.625rem; gap: 0.375rem; grid-auto-flow: column; font: 350 var(--fs-s)/1 'Gotham', var(--font-sans), sans-serif; text-transform: uppercase; }
+-.fp-card .zoom-back { color: #1a1a1a; }
+-.zoom.big .zoom-back, .zoom.big .zoom-ctl { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+-.zoom.big .zoom-back { left: calc(1rem + env(safe-area-inset-left)); }
+-.zoom.big .zoom-ctl { right: calc(1rem + env(safe-area-inset-right)); }
+ /* fullscreen: plan keeps its ratio, centred on the device screen */
+ .zoom.big { background: #fff; }
+ .zoom.big .zoom-box { border-radius: 0; box-shadow: none; }
+-.zoom.big .zoom-layer { inset: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(100vw, calc(100vh * 1143 / 915)); aspect-ratio: 1143 / 915; }
++.zoom.big .zoom-layer { inset: auto; left: 50%; top: 50%; translate: -50% -50%; width: min(calc(100vw - 2 * (var(--ctl) + 1.5rem)), calc(100vh * 1143 / 915)); aspect-ratio: 1143 / 915; } /* leaves room for the control column */
+ /* interface hidden: the same plan card, centred on the screen */
+ .fp-full .zoom-fs { display: none; } /* eye view has no fullscreen of its own */
+ .fp-full { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; pointer-events: none; }
+diff --git a/src/components/BrochureViewer.tsx b/src/components/BrochureViewer.tsx
+index 5d9d2d3..4c65019 100644
+--- a/src/components/BrochureViewer.tsx
++++ b/src/components/BrochureViewer.tsx
+@@ -1,24 +1,37 @@
+ 'use client';
+-import { forwardRef, useEffect, useRef, useState, type ComponentType } from 'react';
++import { createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState, type ComponentType } from 'react';
+ import type { PDFDocumentProxy } from 'pdfjs-dist';
+ 
+ // The PDF is the real source: every page is drawn by pdf.js, lazily, and handed to react-pageflip (StPageFlip) as an <img>.
+ // An <img> (not a canvas) because the flip engine clones a page while it turns, and a cloned canvas comes out blank.
+ // Only pages within NEAR of the open spread hold a picture; the rest are released, so a 27-page brochure stays light on phones.
+ const NEAR = 3;
++const ZOOM = [1, 1.5, 2]; // fit, then two steps; page ratio is kept by the flip engine
+ 
+-const Page = forwardRef<HTMLDivElement, { doc: PDFDocumentProxy; n: number; live: boolean }>(function Page({ doc, n, live }, ref) {
++// react-pageflip freezes its children in state (renderOnlyPageLengthChange), so a `live` prop never reaches a Page after mount and every page past the first four stayed blank.
++// The open page and the "first page is drawn" callback therefore travel by context, which skips the frozen elements.
++const Ctx = createContext({ cur: 0, ready: (_n: number) => {} });
++const RETRIES = 2;
++
++const Page = forwardRef<HTMLDivElement, { doc: PDFDocumentProxy; n: number }>(function Page({ doc, n }, ref) {
++  const { cur, ready } = useContext(Ctx);
++  const live = Math.abs(n - 1 - cur) <= NEAR;
+   const [url, setUrl] = useState('');
++  const [tries, setTries] = useState(0);
+   useEffect(() => {
+     if (!live) return;
+-    let dead = false, made = '';
++    let dead = false, made = '', timer = 0;
+     let task: { cancel: () => void } | undefined;
+     (async () => {
++      // nearest pages first: the PDF worker draws in call order, so farther pages wait a beat (and are dropped if the reader has moved on)
++      const d = Math.abs(n - 1 - cur);
++      if (d > 1) await new Promise((go) => { timer = window.setTimeout(go, d * 80); });
++      if (dead) return;
+       const page = await doc.getPage(n);
+       if (dead) return;
+       const base = page.getViewport({ scale: 1 });
+       // shortcut: drawn once at a size picked from the screen height, not redrawn on resize; fine for a brochure, upgrade if pages look soft on a big window resize
+-      const w = Math.min(base.width, Math.max(540, (innerHeight - 200) * (base.width / base.height) * Math.min(devicePixelRatio || 1, 2)));
++      const w = Math.min(base.width, Math.max(540, innerHeight * (base.width / base.height) * Math.min(devicePixelRatio || 1, 2)));
+       const vp = page.getViewport({ scale: w / base.width });
+       const c = document.createElement('canvas');
+       c.width = vp.width; c.height = vp.height;
+@@ -29,10 +42,15 @@ const Page = forwardRef<HTMLDivElement, { doc: PDFDocumentProxy; n: number; live
+       if (dead || !blob) return;
+       made = URL.createObjectURL(blob);
+       setUrl(made);
+-    })().catch(() => {});
+-    return () => { dead = true; task?.cancel(); if (made) URL.revokeObjectURL(made); setUrl(''); };
+-  }, [doc, n, live]);
+-  return <div ref={ref} className="flip-page">{url && <img src={url} alt={`Brochure page ${n}`} draggable={false} />}</div>;
++      ready(n);
++    })().catch(() => {
++      if (dead) return;
++      if (tries < RETRIES) timer = window.setTimeout(() => setTries((t) => t + 1), 500);
++      else ready(n); // give up quietly: show the book rather than hide it forever
++    });
++    return () => { dead = true; clearTimeout(timer); task?.cancel(); if (made) URL.revokeObjectURL(made); setUrl(''); };
++  }, [doc, n, live, tries, ready]);
++  return <div ref={ref} className={url ? 'flip-page' : 'flip-page loading'}>{url && <img src={url} alt={`Brochure page ${n}`} draggable={false} />}</div>;
+ });
+ 
+ type Flip = { pageFlip: () => { flipNext: () => void; flipPrev: () => void } };
+@@ -46,7 +64,14 @@ export default function BrochureViewer({ src }: { src: string }) {
+   const [failed, setFailed] = useState(false);
+   const [cur, setCur] = useState(0);
+   const [mode, setMode] = useState<Mode>('landscape');
++  const [inited, setInited] = useState(false);
++  const [first, setFirst] = useState(false);
++  const [zi, setZi] = useState(0);
+   const book = useRef<Flip>(null);
++  const stage = useRef<HTMLDivElement>(null);
++  const ready = useCallback((n: number) => { if (n === 1) setFirst(true); }, []);
++  const shown = inited && first; // the book fades in only once its size is settled and the cover is drawn: no jump, no white flash
++  const z = ZOOM[zi];
+ 
+   useEffect(() => {
+     let dead = false;
+@@ -88,6 +113,13 @@ export default function BrochureViewer({ src }: { src: string }) {
+     return () => window.removeEventListener('keydown', k);
+   }, []);
+ 
++  // zoom = a bigger book inside a scrollable stage; the flip engine re-fits on window resize, so page ratio is never distorted
++  useEffect(() => {
++    const el = stage.current;
++    window.dispatchEvent(new Event('resize'));
++    if (el) requestAnimationFrame(() => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; el.scrollTop = (el.scrollHeight - el.clientHeight) / 2; });
++  }, [zi]);
++
+   const arrow = (d: string) => (
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+   );
+@@ -96,26 +128,31 @@ export default function BrochureViewer({ src }: { src: string }) {
+     <>
+       <div className="brochure-bg">{cover && <img className="brochure-blur" src={cover} alt="" aria-hidden="true" />}</div>
+       {failed && <p className="brochure-msg">The brochure could not be loaded. <a href={src} download>Download the PDF</a></p>}
+-      {!doc && !failed && <p className="brochure-msg">Loading brochure…</p>}
++      {!shown && !failed && <p className="brochure-msg">Loading brochure…</p>}
+       {doc && Book && (
+-        <>
+-          <div className="flip-stage" role="document" aria-label="Brochure">
+-            <Book ref={book} className="flip-box" style={{}} width={540} height={Math.round(540 * ratio)}
++        <Ctx.Provider value={{ cur, ready }}>
++          <div ref={stage} className={`flip-stage${shown ? ' on' : ''}${zi ? ' zoomed' : ''}`} role="document" aria-label="Brochure">
++            <Book ref={book} className="flip-box" style={{ width: `${z * 100}%`, height: `${z * 100}%` }} width={540} height={Math.round(540 * ratio)}
+               size="stretch" minWidth={400} maxWidth={1080} minHeight={280} maxHeight={1920}
+               showCover usePortrait autoSize={false} drawShadow maxShadowOpacity={0.5} flippingTime={700}
+               renderOnlyPageLengthChange
+-              onInit={(e: { data: { page: number; mode: Mode } }) => { setCur(e.data.page); setMode(e.data.mode); }}
++              onInit={(e: { data: { page: number; mode: Mode } }) => { setCur(e.data.page); setMode(e.data.mode); setInited(true); }}
+               onFlip={(e: { data: number }) => setCur(e.data)}
+               onChangeOrientation={(e: { data: Mode }) => setMode(e.data)}>
+-              {Array.from({ length: count }, (_, i) => <Page key={i} doc={doc} n={i + 1} live={Math.abs(i - cur) <= NEAR} />)}
++              {Array.from({ length: count }, (_, i) => <Page key={i} doc={doc} n={i + 1} />)}
+             </Book>
+           </div>
+-          <div className="flip-nav" role="group" aria-label="Brochure pages">
++          <div className={shown ? 'flip-nav on' : 'flip-nav'} role="group" aria-label="Brochure pages">
+             <button type="button" className="ctl" aria-label="Previous page" disabled={cur === 0} onClick={flipPrev}>{arrow('M15 5l-7 7 7 7')}</button>
+             <span className="flip-count" aria-live="polite">{spread ? `${cur + 1}–${cur + 2}` : cur + 1} / {count}</span>
+             <button type="button" className="ctl" aria-label="Next page" disabled={lastShown >= count - 1} onClick={flipNext}>{arrow('M9 5l7 7-7 7')}</button>
+           </div>
+-        </>
++          <div className={shown ? 'flip-zoom on' : 'flip-zoom'} role="group" aria-label="Zoom controls">
++            <button type="button" className="ctl" aria-label="Zoom out" disabled={zi === 0} onClick={() => setZi((i) => i - 1)}>{arrow('M5 12h14')}</button>
++            <button type="button" className="ctl" aria-label="Zoom in" disabled={zi === ZOOM.length - 1} onClick={() => setZi((i) => i + 1)}>{arrow('M12 5v14M5 12h14')}</button>
++            <button type="button" className="ctl" aria-label="Fit to screen" disabled={zi === 0} onClick={() => setZi(0)}>{arrow('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}</button>
++          </div>
++        </Ctx.Provider>
+       )}
+     </>
+   );
+diff --git a/src/components/FloorPlanScene.tsx b/src/components/FloorPlanScene.tsx
+index fa44499..f932009 100644
+--- a/src/components/FloorPlanScene.tsx
++++ b/src/components/FloorPlanScene.tsx
+@@ -25,9 +25,8 @@ export default function FloorPlanScene() {
+ 
+   const pickTab = (id: string) => { setTabId(id); setPlanIdx(0); setUnit(null); setTransform({ s: 1, x: 0, y: 0 }); };
+ 
+-  const foot = !unit && tab.plans.length > 1; // Type toggle lives in a white strip under the plan, so it never covers the key map
++  const showSeg = !unit && tab.plans.length > 1; // Type toggle floats on the plan; the unit plan shows Back instead
+   const backLabel = tab.plans.length > 1 ? `${tab.label} ${plan.label}` : tab.label; // Back returns to the Type the unit was opened from
+-  const cardCls = foot ? 'fp-card foot' : 'fp-card';
+ 
+   const zoomEl = unit ? (
+     <ZoomPan
+@@ -60,7 +59,7 @@ export default function FloorPlanScene() {
+ 
+   return (
+     <SceneFrame
+-      hiddenView={<div className="fp-full"><div className={cardCls}>{zoomEl}</div></div>}
++      hiddenView={<div className="fp-full"><div className="fp-card">{zoomEl}</div></div>}
+       bgNode={
+         <div className="fp-bg" aria-hidden="true">
+           <img className="fp-blur" src={floorPlan.background} alt="" draggable={false} />
+@@ -70,9 +69,9 @@ export default function FloorPlanScene() {
+         <>
+           <SideMenu active="/floor-plan" />
+           <div className="fp-stage">
+-            <div className={cardCls} key={unit ? `u-${unit.id}` : tab.id}>
++            <div className="fp-card" key={unit ? `u-${unit.id}` : tab.id}>
+               {zoomEl}
+-              {foot && (
++              {showSeg && (
+                 <div className="seg" role="group" aria-label="Plan type">
+                   {tab.plans.map((p, i) => (
+                     <button key={p.id} type="button" aria-pressed={i === planIdx} onClick={() => setPlanIdx(i)}>{p.label}</button>
+diff --git a/src/components/ZoomPan.tsx b/src/components/ZoomPan.tsx
+index 8c5a36d..76bc002 100644
+--- a/src/components/ZoomPan.tsx
++++ b/src/components/ZoomPan.tsx
+@@ -9,7 +9,7 @@ type T = ZoomTransform;
+ 
+ // Pinch / wheel / double-tap / drag zoom for one child. Children get `--z` (current scale) so overlays can counter-scale.
+ // Zoom is always clipped to the plan's own rounded box. "Expanded" is a CSS overlay (position: fixed), never the Fullscreen API,
+-// so minimizing can't leave an app-wide fullscreen. onBack (optional) adds a bottom-left Back button.
++// so minimizing can't leave an app-wide fullscreen. onBack (optional) adds a Back button at the bottom of the control column.
+ export default function ZoomPan({
+   children,
+   label = 'Zoom',
+@@ -173,18 +173,13 @@ export default function ZoomPan({
+         onDoubleClick={(e) => { if (t.s > 1) go({ s: 1, x: 0, y: 0 }); else { const p = rel(e); zoomAt(2.5, p.x, p.y); } }}>
+         <div className="zoom-layer" style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, ['--z' as string]: t.s }}>{children}</div>
+       </div>
+-      {onBack && (
+-        <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
+-          <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
+-        </button>
+-      )}
+       <div className="zoom-ctl" role="group" aria-label="Zoom controls">
+-        <button type="button" className="ctl" aria-label="Zoom in" disabled={t.s >= MAX} onClick={() => zoomAt(1.6)}>
+-          <svg {...ico}><path d="M12 5v14M5 12h14" /></svg>
+-        </button>
+         <button type="button" className="ctl" aria-label="Zoom out" disabled={t.s <= MIN} onClick={() => zoomAt(1 / 1.6)}>
+           <svg {...ico}><path d="M5 12h14" /></svg>
+         </button>
++        <button type="button" className="ctl" aria-label="Zoom in" disabled={t.s >= MAX} onClick={() => zoomAt(1.6)}>
++          <svg {...ico}><path d="M12 5v14M5 12h14" /></svg>
++        </button>
+         {big ? (
+           // the old Close, shown as Minimize: back to the page layout. Touches no browser fullscreen.
+           <button type="button" className="ctl zoom-close" aria-label="Minimize" onClick={() => toggleBig(false)}>
+@@ -195,6 +190,11 @@ export default function ZoomPan({
+             <svg {...ico}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+           </button>
+         )}
++        {onBack && (
++          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
++            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
++          </button>
++        )}
+       </div>
+     </div>
+   );
+diff --git a/tests/floorplan.test.tsx b/tests/floorplan.test.tsx
+index eba3543..84311f9 100644
+--- a/tests/floorplan.test.tsx
++++ b/tests/floorplan.test.tsx
+@@ -60,4 +60,14 @@ describe('floor plans', () => {
+     expect(container.querySelector('.zoom.big')).toBeNull();
+     expect(screen.getByAltText(/Unit 02 · 1862 sq.ft. floor plan/)).toBeTruthy();
+   });
++  it('controls are one column: out, in, expand, then Back only inside a unit plan; no white strip under the plan', () => {
++    const { container } = render(<FloorPlanScene />);
++    const names = () => [...container.querySelectorAll('.fp-stage .zoom-ctl button')].map((b) => b.getAttribute('aria-label'));
++    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan']);
++    expect(container.querySelector('.fp-card.foot')).toBeNull();
++    fireEvent.click(screen.getByRole('button', { name: /Unit 02 · 1862/ }));
++    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan', 'Back to Typical Type 1']);
++    fireEvent.click(screen.getAllByRole('button', { name: 'Expand floor plan' })[0]);
++    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Minimize', 'Back to Typical Type 1']);
++  });
+ });

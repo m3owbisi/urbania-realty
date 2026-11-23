@@ -60,4 +60,14 @@ describe('floor plans', () => {
     expect(container.querySelector('.zoom.big')).toBeNull();
     expect(screen.getByAltText(/Unit 02 · 1862 sq.ft. floor plan/)).toBeTruthy();
   });
+  it('controls are one column: out, in, expand, then Back only inside a unit plan; no white strip under the plan', () => {
+    const { container } = render(<FloorPlanScene />);
+    const names = () => [...container.querySelectorAll('.fp-stage .zoom-ctl button')].map((b) => b.getAttribute('aria-label'));
+    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan']);
+    expect(container.querySelector('.fp-card.foot')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Unit 02 · 1862/ }));
+    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan', 'Back to Typical Type 1']);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Expand floor plan' })[0]);
+    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Minimize', 'Back to Typical Type 1']);
+  });
 });

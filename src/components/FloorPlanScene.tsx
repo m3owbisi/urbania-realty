@@ -25,9 +25,8 @@ export default function FloorPlanScene() {
 
   const pickTab = (id: string) => { setTabId(id); setPlanIdx(0); setUnit(null); setTransform({ s: 1, x: 0, y: 0 }); };
 
-  const foot = !unit && tab.plans.length > 1; // Type toggle lives in a white strip under the plan, so it never covers the key map
+  const showSeg = !unit && tab.plans.length > 1; // Type toggle floats on the plan; the unit plan shows Back instead
   const backLabel = tab.plans.length > 1 ? `${tab.label} ${plan.label}` : tab.label; // Back returns to the Type the unit was opened from
-  const cardCls = foot ? 'fp-card foot' : 'fp-card';
 
   const zoomEl = unit ? (
     <ZoomPan
@@ -60,7 +59,7 @@ export default function FloorPlanScene() {
 
   return (
     <SceneFrame
-      hiddenView={<div className="fp-full"><div className={cardCls}>{zoomEl}</div></div>}
+      hiddenView={<div className="fp-full"><div className="fp-card">{zoomEl}</div></div>}
       bgNode={
         <div className="fp-bg" aria-hidden="true">
           <img className="fp-blur" src={floorPlan.background} alt="" draggable={false} />
@@ -70,9 +69,9 @@ export default function FloorPlanScene() {
         <>
           <SideMenu active="/floor-plan" />
           <div className="fp-stage">
-            <div className={cardCls} key={unit ? `u-${unit.id}` : tab.id}>
+            <div className="fp-card" key={unit ? `u-${unit.id}` : tab.id}>
               {zoomEl}
-              {foot && (
+              {showSeg && (
                 <div className="seg" role="group" aria-label="Plan type">
                   {tab.plans.map((p, i) => (
                     <button key={p.id} type="button" aria-pressed={i === planIdx} onClick={() => setPlanIdx(i)}>{p.label}</button>
