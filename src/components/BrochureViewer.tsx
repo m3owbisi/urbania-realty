@@ -1,25 +1,30 @@
 'use client';
-import { forwardRef, useEffect, useRef, useState, type ComponentType } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useRef, useState, type ComponentType } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 // The PDF is the real source: every page is drawn by pdf.js, lazily, and handed to react-pageflip (StPageFlip) as an <img>.
 // An <img> (not a canvas) because the flip engine clones a page while it turns, and a cloned canvas comes out blank.
 // Only pages within NEAR of the open spread hold a picture; the rest are released, so a 27-page brochure stays light on phones.
 const NEAR = 3;
+const Cur = createContext(0); // current page: context reaches the pages even though react-pageflip never re-renders its children for prop changes
+const MAXZ = 3;
 
-const Page = forwardRef<HTMLDivElement, { doc: PDFDocumentProxy; n: number; live: boolean }>(function Page({ doc, n, live }, ref) {
+const Page = forwardRef<HTMLDivElement, { doc: PDFDocumentProxy; n: number }>(function Page({ doc, n }, ref) {
+  const dist = Math.abs(n - 1 - useContext(Cur));
+  const live = dist <= NEAR;
   const [url, setUrl] = useState('');
   useEffect(() => {
     if (!live) return;
-    let dead = false, made = '';
+    let dead = false, made = '', timer = 0;
     let task: { cancel: () => void } | undefined;
+    // pages nearest the open spread render first, and flicking through the book starts no render for pages it only passes over
+    const wait = new Promise((ok) => { timer = window.setTimeout(ok, 100 + dist * 250); });
     (async () => {
+      await wait;
+      if (dead) return;
       const page = await doc.getPage(n);
       if (dead) return;
-      const base = page.getViewport({ scale: 1 });
-      // shortcut: drawn once at a size picked from the screen height, not redrawn on resize; fine for a brochure, upgrade if pages look soft on a big window resize
-      const w = Math.min(base.width, Math.max(540, (innerHeight - 200) * (base.width / base.height) * Math.min(devicePixelRatio || 1, 2)));
-      const vp = page.getViewport({ scale: w / base.width });
+      const vp = page.getViewport({ scale: 1 }); // the PDF's own size (1080 wide): sharp when zoomed; most of the cost is decoding its images, so a smaller scale barely helps
       const c = document.createElement('canvas');
       c.width = vp.width; c.height = vp.height;
       const r = page.render({ canvas: c, viewport: vp });
@@ -29,10 +34,11 @@ const Page = forwardRef<HTMLDivElement, { doc: PDFDocumentProxy; n: number; live
       if (dead || !blob) return;
       made = URL.createObjectURL(blob);
       setUrl(made);
-    })().catch(() => {});
-    return () => { dead = true; task?.cancel(); if (made) URL.revokeObjectURL(made); setUrl(''); };
-  }, [doc, n, live]);
-  return <div ref={ref} className="flip-page">{url && <img src={url} alt={`Brochure page ${n}`} draggable={false} />}</div>;
+    })().catch(() => {}); // a cancelled render is expected; a real failure leaves the shimmer, and the page retries when it next comes into range
+    return () => { dead = true; clearTimeout(timer); task?.cancel(); if (made) URL.revokeObjectURL(made); setUrl(''); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, n, live]); // dist only orders the queue, so it is not a trigger
+  return <div ref={ref} className={url ? 'flip-page' : 'flip-page loading'}>{url && <img src={url} alt={`Brochure page ${n}`} draggable={false} />}</div>;
 });
 
 type Flip = { pageFlip: () => { flipNext: () => void; flipPrev: () => void } };
@@ -47,6 +53,14 @@ export default function BrochureViewer({ src }: { src: string }) {
   const [cur, setCur] = useState(0);
   const [mode, setMode] = useState<Mode>('landscape');
   const book = useRef<Flip>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [zm, setZm] = useState({ z: 1, x: 0, y: 0 });
+  const clampZ = (n: { z: number; x: number; y: number }) => {
+    const z = Math.min(MAXZ, Math.max(1, n.z));
+    const mx = ((stage.current?.clientWidth ?? 0) * (z - 1)) / 2, my = ((stage.current?.clientHeight ?? 0) * (z - 1)) / 2;
+    return { z, x: Math.min(mx, Math.max(-mx, n.x)), y: Math.min(my, Math.max(-my, n.y)) };
+  };
+  const zoomBy = (f: number) => setZm((m) => clampZ({ ...m, z: m.z * f }));
 
   useEffect(() => {
     let dead = false;
@@ -99,7 +113,10 @@ export default function BrochureViewer({ src }: { src: string }) {
       {!doc && !failed && <p className="brochure-msg">Loading brochure…</p>}
       {doc && Book && (
         <>
+          <Cur.Provider value={cur}>
           <div className="flip-stage" role="document" aria-label="Brochure">
+            <div ref={stage} className="flip-clip">
+            <div className="flip-zoom" style={{ transform: `translate(${zm.x}px, ${zm.y}px) scale(${zm.z})` }}>
             <Book ref={book} className="flip-box" style={{}} width={540} height={Math.round(540 * ratio)}
               size="stretch" minWidth={400} maxWidth={1080} minHeight={280} maxHeight={1920}
               showCover usePortrait autoSize={false} drawShadow maxShadowOpacity={0.5} flippingTime={700}
@@ -107,8 +124,19 @@ export default function BrochureViewer({ src }: { src: string }) {
               onInit={(e: { data: { page: number; mode: Mode } }) => { setCur(e.data.page); setMode(e.data.mode); }}
               onFlip={(e: { data: number }) => setCur(e.data)}
               onChangeOrientation={(e: { data: Mode }) => setMode(e.data)}>
-              {Array.from({ length: count }, (_, i) => <Page key={i} doc={doc} n={i + 1} live={Math.abs(i - cur) <= NEAR} />)}
+              {Array.from({ length: count }, (_, i) => <Page key={i} doc={doc} n={i + 1} />)}
             </Book>
+            </div>
+            {zm.z > 1 && ( // zoomed: dragging pans (the flip engine is covered, page turns stay on the buttons and arrow keys)
+              <div className="flip-pan" onPointerMove={(e) => { if (e.buttons === 1) setZm((m) => clampZ({ ...m, x: m.x + e.movementX, y: m.y + e.movementY })); }} />
+            )}
+            </div>
+          </div>
+          </Cur.Provider>
+          <div className="flip-zoomctl" role="group" aria-label="Brochure zoom">
+            <button type="button" className="ctl" aria-label="Zoom in" disabled={zm.z >= MAXZ} onClick={() => zoomBy(1.5)}>{arrow('M12 5v14M5 12h14')}</button>
+            <button type="button" className="ctl" aria-label="Zoom out" disabled={zm.z <= 1} onClick={() => zoomBy(1 / 1.5)}>{arrow('M5 12h14')}</button>
+            <button type="button" className="ctl" aria-label="Fit to screen" disabled={zm.z === 1} onClick={() => setZm({ z: 1, x: 0, y: 0 })}>{arrow('M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6M20 20h-6M20 20v-6')}</button>
           </div>
           <div className="flip-nav" role="group" aria-label="Brochure pages">
             <button type="button" className="ctl" aria-label="Previous page" disabled={cur === 0} onClick={flipPrev}>{arrow('M15 5l-7 7 7 7')}</button>
