@@ -1,33 +1,49 @@
 /* Reader layout. The paper and its lighting are drawn independently of the host. */
 :root {
-  color-scheme: light dark;
-  --ink: light-dark(#393126, #f2e9d9);
-  --quiet: light-dark(#635747, #cfc1ad);
-  --surface: light-dark(#eeeae0, #211e1a);
-  --surface-light: light-dark(#f6f3ec, #302a24);
-  --hover: light-dark(#dfd7ca, #494037);
-  --focus: light-dark(#795536, #e3c397);
-  --chrome: light-dark(#f6f3eb, #2b261f);
+  color-scheme: light;
+  --ink: #f2e9d9;
+  --quiet: #cfc1ad;
+  --surface: #211e1a;
+  --surface-light: #302a24;
+  --hover: #494037;
+  --focus: #e3c397;
+  --chrome: #2b261f;
+  --row-y: 5.25rem;
+  --ctl: 2.125rem;
   font: 13px/1.4 system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { width: 100%; height: 100%; margin: 0; }
+html {
+  font-size: max(min(0.8333vw, 1.4815vh), 10px);
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent !important;
+}
 body { color: var(--ink); }
 button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 #perry-flipbook {
   --cover-radius: 7px;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(ellipse at 46% 34%, var(--surface-light), var(--surface) 78%);
+  background: transparent;
 }
 #perry-flipbook[data-transparent] { background: transparent; }
-#perry-flipbook .fb-stage { min-width: 0; min-height: 0; }
+#perry-flipbook .fb-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
 
 #perry-flipbook .fb-window {
   position: relative;
@@ -213,54 +229,75 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 #perry-flipbook .fb-hit[data-drag="true"] { cursor: grabbing; }
 
 #perry-flipbook .fb-footer {
-  min-height: 49px;
-  padding: 0 max(8px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--row-y) - var(--ctl) / 2);
+  height: var(--ctl);
+  padding: 0;
+  margin: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 0.75rem;
+  z-index: 10;
+  pointer-events: none;
+}
+#perry-flipbook .fb-footer > * {
+  pointer-events: auto;
 }
 
 #perry-flipbook .fb-arrow {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--ctl);
+  height: var(--ctl);
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--ink);
   cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 #perry-flipbook .fb-arrow::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border: solid currentColor;
-  border-width: 1.5px 1.5px 0 0;
+  border-width: 2.2px 2.2px 0 0;
   transform: rotate(45deg);
 }
 #perry-flipbook .fb-arrow[data-turn="-1"]::before { transform: rotate(-135deg); }
-#perry-flipbook .fb-arrow:disabled { opacity: .29; cursor: default; }
+#perry-flipbook .fb-arrow:disabled { opacity: .25; cursor: default; }
 @media (hover: hover) {
-  #perry-flipbook .fb-arrow:hover:not(:disabled) { background: var(--hover); }
+  #perry-flipbook .fb-arrow:hover:not(:disabled) {
+    background: transparent !important;
+    transform: scale(1.15);
+  }
 }
 #perry-flipbook .fb-count {
-  min-width: 8ch;
+  min-width: 6ch;
   color: var(--quiet);
+  font-weight: 700;
+  font-size: max(0.9375rem, 13px);
+  letter-spacing: 0.04em;
   text-align: center;
   font-variant-numeric: tabular-nums;
   user-select: none;
+  background: transparent !important;
+  padding: 0;
+  border-radius: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
 }
 #perry-flipbook[data-transparent] .fb-footer > * {
-  background: var(--chrome);
+  background: transparent !important;
 }
 #perry-flipbook[data-transparent] .fb-count {
-  width: min-content;
-  min-width: 8ch;
-  padding: 4px 8px;
-  border-radius: 100px;
-  white-space: nowrap;
+  background: transparent !important;
+  padding: 0;
+  border-radius: 0;
 }
 #perry-flipbook .fb-notice {
   position: absolute;

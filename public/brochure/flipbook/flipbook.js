@@ -126,7 +126,7 @@
   }
 
   function modeForViewport() {
-    const pairedWidth = Math.min((viewport.clientWidth - 52) / 2, (viewport.clientHeight - 62) / ratio);
+    const pairedWidth = Math.min((viewport.clientWidth - 32) / 2, (viewport.clientHeight - 24) / ratio);
     return viewport.clientWidth >= 680 && pairedWidth >= 250 ? 'desktop' : 'phone';
   }
 
@@ -134,8 +134,8 @@
     const indices = visiblePages(index);
     const frameWidth = viewport.clientWidth;
     const frameHeight = viewport.clientHeight;
-    const horizontalPadding = mode === 'phone' ? 42 : 52;
-    const verticalPadding = mode === 'phone' ? 48 : 62;
+    const horizontalPadding = mode === 'phone' ? 24 : 32;
+    const verticalPadding = mode === 'phone' ? 16 : 24;
     const width = Math.max(0, Math.min((frameWidth - horizontalPadding) / (mode === 'phone' ? 1 : 2),
       (frameHeight - verticalPadding) / ratio));
     const height = width * ratio;
