@@ -1,0 +1,72 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 0c53df9..dba01e1 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -287,11 +287,10 @@ h1 { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-
+ .fp-blur { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); object-fit: cover; filter: blur(2.5rem) brightness(0.55) saturate(1.1); }
+ .fp-stage, .fp-card { --stage-t: 5.1875rem; --stage-b: max(7.5rem, calc(var(--row-y) + var(--pill) / 2 + 0.5rem)); }
+ .fp-stage { position: absolute; z-index: 5; left: 0; right: 0; top: var(--stage-t); bottom: var(--stage-b); display: grid; place-items: center; pointer-events: none; }
+-/* card fills the space between navbar and dock, centred; --foot is the white strip for the Type toggle (plan keeps 1143:915) */
++/* card fills the space between navbar and dock, centred; --foot is the empty gap under the plan for the Type toggle (plan keeps 1143:915) */
+ .fp-card { --foot: 0rem; --ch: min(calc(100dvh - var(--stage-t) - var(--stage-b)), 58rem, calc((100vw - 2 * (var(--ctl) + 1.5rem)) * 915 / 1143 + var(--foot))); position: relative; height: var(--ch); width: calc((var(--ch) - var(--foot)) * 1143 / 915); animation: render-in 0.4s ease; pointer-events: auto; }
+-.fp-card.foot { --foot: max(3.5rem, calc(var(--pill) + 0.75rem)); background: #fff; border-radius: 1.25rem; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45); }
++.fp-card.foot { --foot: max(3.5rem, calc(var(--pill) + 0.75rem)); }
+ .fp-card.foot .zoom { bottom: var(--foot); }
+-.fp-card.foot .zoom-box { border-radius: 1.25rem 1.25rem 0 0; box-shadow: none; }
+ .fp-card .seg { position: absolute; z-index: 4; left: 50%; bottom: calc((var(--foot) - var(--pill)) / 2); translate: -50% 0; }
+ .zoom { position: absolute; inset: 0; }
+ .zoom.big { position: fixed; inset: 0; }
+diff --git a/src/components/FloorPlanScene.tsx b/src/components/FloorPlanScene.tsx
+index fa44499..dc2497c 100644
+--- a/src/components/FloorPlanScene.tsx
++++ b/src/components/FloorPlanScene.tsx
+@@ -25,7 +25,7 @@ export default function FloorPlanScene() {
+ 
+   const pickTab = (id: string) => { setTabId(id); setPlanIdx(0); setUnit(null); setTransform({ s: 1, x: 0, y: 0 }); };
+ 
+-  const foot = !unit && tab.plans.length > 1; // Type toggle lives in a white strip under the plan, so it never covers the key map
++  const foot = !unit && tab.plans.length > 1; // Type toggle sits on the blurred bg under the plan, so it never covers the key map
+   const backLabel = tab.plans.length > 1 ? `${tab.label} ${plan.label}` : tab.label; // Back returns to the Type the unit was opened from
+   const cardCls = foot ? 'fp-card foot' : 'fp-card';
+ 
+diff --git a/src/components/ZoomPan.tsx b/src/components/ZoomPan.tsx
+index 1da5000..16e20ad 100644
+--- a/src/components/ZoomPan.tsx
++++ b/src/components/ZoomPan.tsx
+@@ -174,11 +174,13 @@ export default function ZoomPan({
+         <div className="zoom-layer" style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, ['--z' as string]: t.s }}>{children}</div>
+       </div>
+       <div className="zoom-ctl" role="group" aria-label="Plan controls">
+-        {onBack && ( // only inside a unit plan
+-          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
+-            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
+-          </button>
+-        )}
++        {/* top to bottom: Zoom out, Zoom in, Expand/Minimize, Back (Back is always the lowest) */}
++        <button type="button" className="ctl" aria-label="Zoom out" disabled={t.s <= MIN} onClick={() => zoomAt(1 / 1.6)}>
++          <svg {...ico}><path d="M5 12h14" /></svg>
++        </button>
++        <button type="button" className="ctl" aria-label="Zoom in" disabled={t.s >= MAX} onClick={() => zoomAt(1.6)}>
++          <svg {...ico}><path d="M12 5v14M5 12h14" /></svg>
++        </button>
+         {big ? (
+           // the old Close, shown as Minimize: back to the page layout. Touches no browser fullscreen.
+           <button type="button" className="ctl zoom-close" aria-label="Minimize" onClick={() => toggleBig(false)}>
+@@ -189,12 +191,11 @@ export default function ZoomPan({
+             <svg {...ico}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+           </button>
+         )}
+-        <button type="button" className="ctl" aria-label="Zoom out" disabled={t.s <= MIN} onClick={() => zoomAt(1 / 1.6)}>
+-          <svg {...ico}><path d="M5 12h14" /></svg>
+-        </button>
+-        <button type="button" className="ctl" aria-label="Zoom in" disabled={t.s >= MAX} onClick={() => zoomAt(1.6)}>
+-          <svg {...ico}><path d="M12 5v14M5 12h14" /></svg>
+-        </button>
++        {onBack && ( // only inside a unit plan
++          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
++            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
++          </button>
++        )}
+       </div>
+     </div>
+   );

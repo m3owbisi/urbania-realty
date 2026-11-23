@@ -287,11 +287,10 @@ h1 { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-
 .fp-blur { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); object-fit: cover; filter: blur(2.5rem) brightness(0.55) saturate(1.1); }
 .fp-stage, .fp-card { --stage-t: 5.1875rem; --stage-b: max(7.5rem, calc(var(--row-y) + var(--pill) / 2 + 0.5rem)); }
 .fp-stage { position: absolute; z-index: 5; left: 0; right: 0; top: var(--stage-t); bottom: var(--stage-b); display: grid; place-items: center; pointer-events: none; }
-/* card fills the space between navbar and dock, centred; --foot is the white strip for the Type toggle (plan keeps 1143:915) */
+/* card fills the space between navbar and dock, centred; --foot is the empty gap under the plan for the Type toggle (plan keeps 1143:915) */
 .fp-card { --foot: 0rem; --ch: min(calc(100dvh - var(--stage-t) - var(--stage-b)), 58rem, calc((100vw - 2 * (var(--ctl) + 1.5rem)) * 915 / 1143 + var(--foot))); position: relative; height: var(--ch); width: calc((var(--ch) - var(--foot)) * 1143 / 915); animation: render-in 0.4s ease; pointer-events: auto; }
-.fp-card.foot { --foot: max(3.5rem, calc(var(--pill) + 0.75rem)); background: #fff; border-radius: 1.25rem; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45); }
+.fp-card.foot { --foot: max(3.5rem, calc(var(--pill) + 0.75rem)); }
 .fp-card.foot .zoom { bottom: var(--foot); }
-.fp-card.foot .zoom-box { border-radius: 1.25rem 1.25rem 0 0; box-shadow: none; }
 .fp-card .seg { position: absolute; z-index: 4; left: 50%; bottom: calc((var(--foot) - var(--pill)) / 2); translate: -50% 0; }
 .zoom { position: absolute; inset: 0; }
 .zoom.big { position: fixed; inset: 0; }

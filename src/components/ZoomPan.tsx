@@ -174,11 +174,13 @@ export default function ZoomPan({
         <div className="zoom-layer" style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, ['--z' as string]: t.s }}>{children}</div>
       </div>
       <div className="zoom-ctl" role="group" aria-label="Plan controls">
-        {onBack && ( // only inside a unit plan
-          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
-            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-        )}
+        {/* top to bottom: Zoom out, Zoom in, Expand/Minimize, Back (Back is always the lowest) */}
+        <button type="button" className="ctl" aria-label="Zoom out" disabled={t.s <= MIN} onClick={() => zoomAt(1 / 1.6)}>
+          <svg {...ico}><path d="M5 12h14" /></svg>
+        </button>
+        <button type="button" className="ctl" aria-label="Zoom in" disabled={t.s >= MAX} onClick={() => zoomAt(1.6)}>
+          <svg {...ico}><path d="M12 5v14M5 12h14" /></svg>
+        </button>
         {big ? (
           // the old Close, shown as Minimize: back to the page layout. Touches no browser fullscreen.
           <button type="button" className="ctl zoom-close" aria-label="Minimize" onClick={() => toggleBig(false)}>
@@ -189,12 +191,11 @@ export default function ZoomPan({
             <svg {...ico}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
           </button>
         )}
-        <button type="button" className="ctl" aria-label="Zoom out" disabled={t.s <= MIN} onClick={() => zoomAt(1 / 1.6)}>
-          <svg {...ico}><path d="M5 12h14" /></svg>
-        </button>
-        <button type="button" className="ctl" aria-label="Zoom in" disabled={t.s >= MAX} onClick={() => zoomAt(1.6)}>
-          <svg {...ico}><path d="M12 5v14M5 12h14" /></svg>
-        </button>
+        {onBack && ( // only inside a unit plan
+          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
+            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+        )}
       </div>
     </div>
   );
