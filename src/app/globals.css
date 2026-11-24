@@ -281,8 +281,53 @@ html.fp-zoomed .fp-card .seg { visibility: hidden; }
 .zoom-box.zoomed:active { cursor: grabbing; }
 .zoom-layer { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
 .fp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
-/* one vertical column, top to bottom: out, in, expand / minimize, back (unit plan only). Card: outside the plan, to its right. Expanded: bottom right of the screen. Same buttons in both. */
+/* one vertical column, top to bottom: out, in, expand / minimize. Back (unit plan only) is not in it: it sits bottom centre of the plan. Card: outside the plan, to its right. Expanded: bottom right of the screen. Same buttons in both. */
 .zoom-ctl { position: absolute; z-index: 3; left: calc(100% + 0.75rem); bottom: 0; display: flex; flex-direction: column; gap: 0.625rem; }
+.zoom-back {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 0.625rem;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: var(--pill);
+  width: auto;
+  min-width: 6.25rem;
+  padding: 0 1rem;
+  background: rgba(0, 0, 0, 0.7);
+  border: 0.6px solid rgba(255, 255, 255, 0.6);
+  border-radius: 0.25rem;
+  color: #fff;
+  font: 350 var(--fs-s)/1.2 'Gotham', var(--font-sans), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+} /* takes the Type toggle's place on a unit plan */
+.zoom-back:hover,
+.zoom-back:focus-visible {
+  background: var(--ui);
+  border-color: var(--ui);
+  color: #fff;
+  outline: none;
+}
+.zoom-back svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+  transition: transform 0.2s ease;
+}
+.zoom-back:hover svg {
+  transform: translateX(-2px);
+}
+.zoom.big { --ih: min(calc((100vw - 2 * (var(--ctl) + 1.5rem)) * 915 / 1143), 100vh); } /* displayed plan height, mirrors .zoom-layer below */
+.zoom.big .zoom-back { bottom: calc(50% - var(--ih) / 2 + 0.625rem); }
 .zoom.big .zoom-ctl { left: auto; right: calc(1rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
 .zoom-ctl .ctl:disabled { opacity: 0.4; cursor: default; }
 .fp-tabs { width: auto; gap: 7px; }
@@ -297,7 +342,8 @@ html.fp-zoomed .fp-card .seg { visibility: hidden; }
 
 .hotspot { position: absolute; z-index: 2; width: var(--hs); height: var(--hs); margin: calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2); padding: 0; border: 0; background: none; cursor: pointer; scale: calc(1 / var(--z, 1)); transform-origin: 50% 50%; }
 .hotspot-dot { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #fff; background: radial-gradient(circle, var(--gold-accent), var(--gold)); box-shadow: 0 0.25rem 0.25rem rgba(0, 0, 0, 0.25); transition: transform 0.2s ease; }
-.hotspot-dot::after { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; border: 1px solid var(--gold-accent); opacity: 0; animation: hs-pulse 2.2s ease-out infinite; }
+.hotspot-dot::after { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; border: 1px solid var(--gold-accent); opacity: 0; }
+.hotspot:hover .hotspot-dot::after, .hotspot:focus-visible .hotspot-dot::after { animation: hs-pulse 2.2s ease-out infinite; } /* ripple only while hovered / focused */
 .hotspot:hover .hotspot-dot, .hotspot:focus-visible .hotspot-dot { transform: scale(1.15); }
 .hotspot:focus-visible { outline: none; }
 .hotspot-label { position: absolute; left: 50%; bottom: calc(100% + 0.5rem); translate: -50% 0.25rem; padding: 0 0.875rem; height: 2rem; display: grid; place-items: center; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, translate 0.2s ease;
@@ -305,4 +351,4 @@ html.fp-zoomed .fp-card .seg { visibility: hidden; }
   backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
 .hotspot:hover .hotspot-label, .hotspot:focus-visible .hotspot-label { opacity: 1; translate: -50% 0; }
 @keyframes hs-pulse { 0% { opacity: 0.7; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.7); } }
-@media (prefers-reduced-motion: reduce) { .hotspot-dot::after { animation: none; } .fp-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hotspot:hover .hotspot-dot::after, .hotspot:focus-visible .hotspot-dot::after { animation: none; } .fp-card { animation: none; } }

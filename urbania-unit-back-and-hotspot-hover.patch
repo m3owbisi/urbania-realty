@@ -1,0 +1,133 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 0876251..157ea02 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -281,8 +281,11 @@ html.fp-zoomed .fp-card .seg { visibility: hidden; }
+ .zoom-box.zoomed:active { cursor: grabbing; }
+ .zoom-layer { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+ .fp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+-/* one vertical column, top to bottom: out, in, expand / minimize, back (unit plan only). Card: outside the plan, to its right. Expanded: bottom right of the screen. Same buttons in both. */
++/* one vertical column, top to bottom: out, in, expand / minimize. Back (unit plan only) is not in it: it sits bottom centre of the plan. Card: outside the plan, to its right. Expanded: bottom right of the screen. Same buttons in both. */
+ .zoom-ctl { position: absolute; z-index: 3; left: calc(100% + 0.75rem); bottom: 0; display: flex; flex-direction: column; gap: 0.625rem; }
++.zoom-back { position: absolute; z-index: 4; left: 50%; bottom: 0.625rem; translate: -50% 0; } /* takes the Type toggle's place on a unit plan */
++.zoom.big { --ih: min(calc((100vw - 2 * (var(--ctl) + 1.5rem)) * 915 / 1143), 100vh); } /* displayed plan height, mirrors .zoom-layer below */
++.zoom.big .zoom-back { bottom: calc(50% - var(--ih) / 2 + 0.625rem); }
+ .zoom.big .zoom-ctl { left: auto; right: calc(1rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); }
+ .zoom-ctl .ctl:disabled { opacity: 0.4; cursor: default; }
+ .fp-tabs { width: auto; gap: 7px; }
+@@ -297,7 +300,8 @@ html.fp-zoomed .fp-card .seg { visibility: hidden; }
+ 
+ .hotspot { position: absolute; z-index: 2; width: var(--hs); height: var(--hs); margin: calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2); padding: 0; border: 0; background: none; cursor: pointer; scale: calc(1 / var(--z, 1)); transform-origin: 50% 50%; }
+ .hotspot-dot { position: absolute; inset: 0; border-radius: 50%; border: 1px solid #fff; background: radial-gradient(circle, var(--gold-accent), var(--gold)); box-shadow: 0 0.25rem 0.25rem rgba(0, 0, 0, 0.25); transition: transform 0.2s ease; }
+-.hotspot-dot::after { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; border: 1px solid var(--gold-accent); opacity: 0; animation: hs-pulse 2.2s ease-out infinite; }
++.hotspot-dot::after { content: ''; position: absolute; inset: -0.25rem; border-radius: 50%; border: 1px solid var(--gold-accent); opacity: 0; }
++.hotspot:hover .hotspot-dot::after, .hotspot:focus-visible .hotspot-dot::after { animation: hs-pulse 2.2s ease-out infinite; } /* ripple only while hovered / focused */
+ .hotspot:hover .hotspot-dot, .hotspot:focus-visible .hotspot-dot { transform: scale(1.15); }
+ .hotspot:focus-visible { outline: none; }
+ .hotspot-label { position: absolute; left: 50%; bottom: calc(100% + 0.5rem); translate: -50% 0.25rem; padding: 0 0.875rem; height: 2rem; display: grid; place-items: center; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, translate 0.2s ease;
+@@ -305,4 +309,4 @@ html.fp-zoomed .fp-card .seg { visibility: hidden; }
+   backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+ .hotspot:hover .hotspot-label, .hotspot:focus-visible .hotspot-label { opacity: 1; translate: -50% 0; }
+ @keyframes hs-pulse { 0% { opacity: 0.7; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.7); } }
+-@media (prefers-reduced-motion: reduce) { .hotspot-dot::after { animation: none; } .fp-card { animation: none; } }
++@media (prefers-reduced-motion: reduce) { .hotspot:hover .hotspot-dot::after, .hotspot:focus-visible .hotspot-dot::after { animation: none; } .fp-card { animation: none; } }
+diff --git a/src/components/ZoomPan.tsx b/src/components/ZoomPan.tsx
+index 76bc002..fe0f30e 100644
+--- a/src/components/ZoomPan.tsx
++++ b/src/components/ZoomPan.tsx
+@@ -9,7 +9,7 @@ type T = ZoomTransform;
+ 
+ // Pinch / wheel / double-tap / drag zoom for one child. Children get `--z` (current scale) so overlays can counter-scale.
+ // Zoom is always clipped to the plan's own rounded box. "Expanded" is a CSS overlay (position: fixed), never the Fullscreen API,
+-// so minimizing can't leave an app-wide fullscreen. onBack (optional) adds a Back button at the bottom of the control column.
++// so minimizing can't leave an app-wide fullscreen. onBack (optional) adds an icon-only Back button at the bottom centre of the plan (where the Type toggle sits), also when expanded.
+ export default function ZoomPan({
+   children,
+   label = 'Zoom',
+@@ -190,12 +190,12 @@ export default function ZoomPan({
+             <svg {...ico}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+           </button>
+         )}
+-        {onBack && (
+-          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
+-            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
+-          </button>
+-        )}
+       </div>
++      {onBack && (
++        <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
++          <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
++        </button>
++      )}
+     </div>
+   );
+ }
+diff --git a/tests/floorplan.test.tsx b/tests/floorplan.test.tsx
+index 84311f9..7bdcea5 100644
+--- a/tests/floorplan.test.tsx
++++ b/tests/floorplan.test.tsx
+@@ -1,4 +1,5 @@
+ import { describe, it, expect, vi } from 'vitest';
++import { readFileSync } from 'node:fs';
+ import { render, screen, fireEvent } from '@testing-library/react';
+ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+ import FloorPlanScene from '@/components/FloorPlanScene';
+@@ -60,14 +61,55 @@ describe('floor plans', () => {
+     expect(container.querySelector('.zoom.big')).toBeNull();
+     expect(screen.getByAltText(/Unit 02 · 1862 sq.ft. floor plan/)).toBeTruthy();
+   });
+-  it('controls are one column: out, in, expand, then Back only inside a unit plan; no white strip under the plan', () => {
++  it('controls are one column: out, in, expand only; Back is never inside it, only beside it in a unit plan', () => {
+     const { container } = render(<FloorPlanScene />);
+     const names = () => [...container.querySelectorAll('.fp-stage .zoom-ctl button')].map((b) => b.getAttribute('aria-label'));
++    const back = () => container.querySelectorAll('.fp-stage .zoom > .zoom-back');
+     expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan']);
++    expect(back()).toHaveLength(0);
+     expect(container.querySelector('.fp-card.foot')).toBeNull();
+     fireEvent.click(screen.getByRole('button', { name: /Unit 02 · 1862/ }));
+-    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan', 'Back to Typical Type 1']);
++    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Expand floor plan']);
++    expect(back()).toHaveLength(1);
++    expect(back()[0].textContent).toBe(''); // icon only
+     fireEvent.click(screen.getAllByRole('button', { name: 'Expand floor plan' })[0]);
+-    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Minimize', 'Back to Typical Type 1']);
++    expect(names()).toEqual(['Zoom out', 'Zoom in', 'Minimize']);
++    expect(container.querySelectorAll('.zoom.big > .zoom-back')).toHaveLength(1);
++    expect(screen.getAllByRole('button', { name: /^Back to/ })).toHaveLength(1);
++  });
++  it('Back from an expanded unit plan returns to the same Type; Type 1 works too', () => {
++    const { container } = render(<FloorPlanScene />);
++    fireEvent.click(screen.getByRole('button', { name: /Unit 02 · 1862/ }));
++    fireEvent.click(screen.getByRole('button', { name: 'Back to Typical Type 1' }));
++    expect(screen.getByRole('button', { name: 'Type 1' }).getAttribute('aria-pressed')).toBe('true');
++    fireEvent.click(screen.getByRole('button', { name: 'Type 2' }));
++    fireEvent.click(screen.getByRole('button', { name: /Unit 01 · 1806/ }));
++    fireEvent.click(screen.getAllByRole('button', { name: 'Expand floor plan' })[0]);
++    fireEvent.click(screen.getByRole('button', { name: 'Back to Typical Type 2' }));
++    expect(container.querySelector('.zoom-back')).toBeNull();
++    expect(screen.getByRole('button', { name: 'Type 2' }).getAttribute('aria-pressed')).toBe('true');
++  });
++  it('other tabs show neither a Type selector nor a Back control', () => {
++    const { container } = render(<FloorPlanScene />);
++    fireEvent.click(screen.getByRole('button', { name: 'Podium' }));
++    expect(container.querySelector('.seg')).toBeNull();
++    expect(container.querySelector('.zoom-back')).toBeNull();
++  });
++  it('hotspots ripple only on hover / focus, never idle, and not with reduced motion', () => {
++    const css = readFileSync('src/app/globals.css', 'utf8');
++    const rules = css.split('\n').filter((l) => l.includes('.hotspot-dot::after'));
++    const idle = rules.find((l) => l.startsWith('.hotspot-dot::after'))!;
++    expect(idle).not.toContain('animation');
++    const on = rules.find((l) => l.includes('animation: hs-pulse'))!;
++    expect(on).toContain('.hotspot:hover');
++    expect(on).toContain('.hotspot:focus-visible');
++    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.hotspot:hover[^}]*animation: none/);
++  });
++  it('hotspot click still opens the unit (pointer down does not start a pan)', () => {
++    render(<FloorPlanScene />);
++    const h = screen.getByRole('button', { name: /Unit 02 · 1862/ });
++    fireEvent.pointerDown(h);
++    fireEvent.click(h);
++    expect(screen.getByAltText(/Unit 02 · 1862 sq.ft. floor plan/)).toBeTruthy();
+   });
+ });

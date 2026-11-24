@@ -9,7 +9,7 @@ type T = ZoomTransform;
 
 // Pinch / wheel / double-tap / drag zoom for one child. Children get `--z` (current scale) so overlays can counter-scale.
 // Zoom is always clipped to the plan's own rounded box. "Expanded" is a CSS overlay (position: fixed), never the Fullscreen API,
-// so minimizing can't leave an app-wide fullscreen. onBack (optional) adds a Back button at the bottom of the control column.
+// so minimizing can't leave an app-wide fullscreen. onBack (optional) adds an icon-only Back button at the bottom centre of the plan (where the Type toggle sits), also when expanded.
 export default function ZoomPan({
   children,
   label = 'Zoom',
@@ -190,12 +190,13 @@ export default function ZoomPan({
             <svg {...ico}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
           </button>
         )}
-        {onBack && (
-          <button type="button" className="ctl zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
-            <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-        )}
       </div>
+      {onBack && (
+        <button type="button" className="zoom-back" aria-label={`Back to ${backLabel}`} onClick={onBack}>
+          <svg {...ico}><path d="M15 5l-7 7 7 7" /></svg>
+          <span>Back</span>
+        </button>
+      )}
     </div>
   );
 }
