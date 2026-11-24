@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 
+export const dynamic = 'force-static'; // required by output: export, harmless otherwise
+
 // Installable PWA: opens fullscreen and landscape (the experience is designed landscape-first).
 export default function manifest(): MetadataRoute.Manifest {
   return {

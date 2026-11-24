@@ -17,6 +17,8 @@ export default function ZoomPan({
   backLabel = 'Back',
   initialTransform,
   onTransformChange,
+  expanded,
+  onExpandedChange,
 }: {
   children: React.ReactNode;
   label?: string;
@@ -24,9 +26,16 @@ export default function ZoomPan({
   backLabel?: string;
   initialTransform?: T;
   onTransformChange?: (t: T) => void;
+  expanded?: boolean;
+  onExpandedChange?: (v: boolean) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [big, setBig] = useState(false); // expanded overlay, independent of the browser / PWA fullscreen
+  const [internalBig, setInternalBig] = useState(false);
+  const big = expanded !== undefined ? expanded : internalBig;
+  const setBig = (v: boolean) => {
+    setInternalBig(v);
+    onExpandedChange?.(v);
+  };
   const [t, setT] = useState<T>(() => initialTransform ?? { s: 1, x: 0, y: 0 });
   const cur = useRef<T>(initialTransform ?? { s: 1, x: 0, y: 0 }); // what is drawn
   const tgt = useRef<T>(initialTransform ?? { s: 1, x: 0, y: 0 }); // where wheel / trackpad pinch / buttons are heading

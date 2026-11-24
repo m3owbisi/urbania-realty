@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const isProd = process.env.NODE_ENV === 'production';
+// `npm run build:static` writes a server-free site to out/; the default build is unchanged (Vercel).
+const isStatic = process.env.npm_lifecycle_event === 'build:static';
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
@@ -13,8 +15,11 @@ const csp = [
 const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   poweredByHeader: false,
-  images: { formats: ['image/webp'] },
-  async headers() {
+  ...(isStatic
+    ? { output: 'export' as const, trailingSlash: true, images: { unoptimized: true } } // folder/index.html per route: works on any static host without rewrites; no image optimizer
+    : { images: { formats: ['image/webp' as const] } }),
+  // headers() has no effect in a static export: set them on the host instead (see README)
+  ...(isStatic ? {} : { async headers() {
     return [{
       source: '/(.*)',
       headers: [
@@ -31,6 +36,6 @@ const nextConfig: NextConfig = {
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
       ],
     }];
-  },
+  } }),
 };
 export default nextConfig;

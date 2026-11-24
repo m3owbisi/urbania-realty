@@ -112,4 +112,18 @@ describe('floor plans', () => {
     fireEvent.click(h);
     expect(screen.getByAltText(/Unit 02 · 1862 sq.ft. floor plan/)).toBeTruthy();
   });
+  it('opening a unit while in fullscreen mode keeps the unit plan in fullscreen', () => {
+    const { container } = render(<FloorPlanScene />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Expand floor plan' })[0]);
+    expect(container.querySelector('.zoom.big')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Unit 02 · 1862/ }));
+    expect(container.querySelector('.zoom.big')).toBeTruthy();
+    expect(screen.getByAltText(/Unit 02 · 1862 sq.ft. floor plan/)).toBeTruthy();
+  });
+  it('eye view (hiddenView) keeps type toggle and fullscreen button visible', () => {
+    const { container } = render(<FloorPlanScene />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide interface' }));
+    expect(container.querySelector('.fp-full .seg')).toBeTruthy();
+    expect(container.querySelector('.fp-full .zoom-fs')).toBeTruthy();
+  });
 });
