@@ -219,6 +219,7 @@ h1 { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-
 .rs-tabs::-webkit-scrollbar { display: none; }
 .rs-tabs.fl { --fl: 2.5rem; }
 .rs-tabs.fr { --fr: 2.5rem; }
+.renderbar[aria-label="Amenities"] .rs-tabs:not(.fr) { --fr: 0rem; } /* three pills fit: no fade over the last one */
 .rs-tabs .tab { flex: none; width: 8.875rem; scroll-snap-align: start; user-select: none; -webkit-user-select: none; }
 
 /* renders: full-bleed image; portrait ones sit true-to-shape over a blurred copy of themselves */

@@ -15,9 +15,9 @@ describe('menu data', () => {
       '/elevation', '/virtual-tour', '/floor-plan', '/aerial-view', '/amenities', '/renders', '/brochure']);
     expect(project.menu.map((m) => m.number)).toEqual(['01', '02', '03', '04', '05', '06', '07']);
   });
-  it('only elevation and aerial view are live for now; the rest stay listed but inactive', () => {
+  it('only the virtual tour stays listed but inactive', () => {
     expect(Object.fromEntries(project.menu.map((m) => [m.href, m.active]))).toEqual({
-      '/elevation': true, '/virtual-tour': false, '/floor-plan': true, '/aerial-view': true, '/amenities': false,
+      '/elevation': true, '/virtual-tour': false, '/floor-plan': true, '/aerial-view': true, '/amenities': true,
       '/renders': true, '/brochure': true });
   });
   it('orders tour rooms like an architect walks a flat: living, kitchen, then bedrooms', () => {

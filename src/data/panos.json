@@ -71,6 +71,84 @@
       "yaw": 0,
       "pitch": 0,
       "fov": 1.5707963267948966
+    },
+    "0-cafe_01": {
+      "name": "Cafe_01",
+      "yaw": 0,
+      "pitch": 0,
+      "fov": 1.5707963267948966,
+      "faceSize": 1500,
+      "levels": [
+        {
+          "tileSize": 256,
+          "size": 256,
+          "fallbackOnly": true
+        },
+        {
+          "tileSize": 512,
+          "size": 512
+        },
+        {
+          "tileSize": 512,
+          "size": 1024
+        },
+        {
+          "tileSize": 512,
+          "size": 2048
+        }
+      ]
+    },
+    "1-gym_01": {
+      "name": "Gym_01",
+      "yaw": 0,
+      "pitch": 0,
+      "fov": 1.5707963267948966,
+      "faceSize": 1500,
+      "levels": [
+        {
+          "tileSize": 256,
+          "size": 256,
+          "fallbackOnly": true
+        },
+        {
+          "tileSize": 512,
+          "size": 512
+        },
+        {
+          "tileSize": 512,
+          "size": 1024
+        },
+        {
+          "tileSize": 512,
+          "size": 2048
+        }
+      ]
+    },
+    "2-lobby_01": {
+      "name": "Lobby_01",
+      "yaw": 0,
+      "pitch": 0,
+      "fov": 1.5707963267948966,
+      "faceSize": 1500,
+      "levels": [
+        {
+          "tileSize": 256,
+          "size": 256,
+          "fallbackOnly": true
+        },
+        {
+          "tileSize": 512,
+          "size": 512
+        },
+        {
+          "tileSize": 512,
+          "size": 1024
+        },
+        {
+          "tileSize": 512,
+          "size": 2048
+        }
+      ]
     }
   }
 }

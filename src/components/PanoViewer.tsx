@@ -17,6 +17,7 @@ interface Props {
   persist?: boolean;
   lockPitchAxis?: boolean;
   isFloor?: boolean;
+  label?: string;
   onYaw?: (rad: number) => void;
 }
 
@@ -40,6 +41,8 @@ export default function PanoViewer({
   sceneId,
   isFloor: isFloorProp,
   onYaw,
+  persist = true,
+  label = "360 degree aerial view. Drag to look around.",
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   // The viewer effect runs once; refs keep it reading the latest props (a stale isFloor kept Aerial locked to floor limits).
@@ -48,6 +51,9 @@ export default function PanoViewer({
   const yawCb = useRef(onYaw);
   yawCb.current = onYaw;
   const api = useRef<Api | null>(null);
+  // The scene may change while marzipano is still loading; show the latest one.
+  const sceneRef = useRef(sceneId);
+  sceneRef.current = sceneId;
   const currentView = useRef<View | null>(null);
 
   useEffect(() => {
@@ -114,9 +120,11 @@ export default function PanoViewer({
           fov: 1.5707963267948966,
         };
 
-        const st = getStorage();
-        const activeOrSaved =
-          currentView.current ?? (st ? loadView(st, Date.now()) : null);
+        // persist=false (separate rooms): always open at the scene's own view, never touch the aerial one.
+        const st = persist ? getStorage() : null;
+        const activeOrSaved = persist
+          ? (currentView.current ?? (st ? loadView(st, Date.now()) : null))
+          : null;
         let start = viewFor(init, activeOrSaved, true);
 
         const aspect =
@@ -133,12 +141,16 @@ export default function PanoViewer({
             cubeMapPreviewUrl: `/panos/${id}/preview.webp`,
           },
         );
-        const geometry = new M.CubeGeometry(panos.levels);
+        // Scenes exported at a smaller size carry their own levels / faceSize.
+        const own = panos.scenes[id as keyof typeof panos.scenes] as
+          | { levels?: unknown; faceSize?: number }
+          | undefined;
+        const geometry = new M.CubeGeometry(own?.levels ?? panos.levels);
 
         let limiter: unknown;
         if (!isFloor) {
           limiter = M.RectilinearView.limit.traditional(
-            panos.faceSize,
+            own?.faceSize ?? panos.faceSize,
             (100 * Math.PI) / 180,
             (120 * Math.PI) / 180,
           );
@@ -183,7 +195,7 @@ export default function PanoViewer({
           yawCb.current?.(view.yaw());
           clearTimeout(t);
           t = setTimeout(() => {
-            const s = getStorage();
+            const s = persist ? getStorage() : null;
             if (s && currentView.current) {
               saveView(s, currentView.current, Date.now());
             }
@@ -446,7 +458,7 @@ export default function PanoViewer({
       };
 
       api.current = { show, destroy: () => viewer.destroy() };
-      show(sceneId);
+      show(sceneRef.current);
     })();
 
     return () => {
@@ -466,7 +478,7 @@ export default function PanoViewer({
       ref={host}
       className="pano"
       role="application"
-      aria-label="360 degree aerial view. Drag to look around."
+      aria-label={label}
     />
   );
 }

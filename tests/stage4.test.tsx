@@ -16,8 +16,8 @@ const sel = (c: HTMLElement) => (c.querySelector('[data-selector]') as HTMLEleme
 describe('ExplorePanel: moving selector + inactive items', () => {
   it('live items are links; the other two are inactive and do nothing', () => {
     render(<ExplorePanel active="/elevation" />);
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/elevation', '/floor-plan', '/aerial-view', '/renders', '/brochure']);
-    for (const name of [/virtual tour/i, /amenities/i]) {
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/elevation', '/floor-plan', '/aerial-view', '/amenities', '/renders', '/brochure']);
+    for (const name of [/virtual tour/i]) {
       const el = screen.getByText(name).closest('[aria-disabled]')!;
       expect(el.getAttribute('aria-disabled')).toBe('true');
       fireEvent.click(el);

@@ -4,8 +4,9 @@ import { useProject } from '@/hooks/useProject';
 
 // Figma Frame 51 pill strip: 3 renders per view, draggable / scrollable / sliding with working left and right arrows and gradient corner fades.
 // ponytail: native horizontal scroll with pointer drag and arrow buttons instead of react-horizontal-scrolling-menu (keeps React 19 compatibility, zero bundle overhead).
-export default function RenderPanel({ current, onChange }: { current: string; onChange: (id: string) => void }) {
+export default function RenderPanel({ current, onChange, items, label = 'Renders' }: { current: string; onChange: (id: string) => void; items?: { id: string; label: string }[]; label?: string }) {
   const { renders } = useProject();
+  const list = items ?? renders.items;
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, moved: false, x: 0, left: 0 });
   const [edge, setEdge] = useState({ l: false, r: true });
@@ -36,11 +37,11 @@ export default function RenderPanel({ current, onChange }: { current: string; on
   }, [sync]);
 
   const step = (dir: -1 | 1) => {
-    const len = renders.items.length;
+    const len = list.length;
     if (len === 0) return;
-    const i = renders.items.findIndex((r) => r.id === current);
+    const i = list.findIndex((r) => r.id === current);
     const nextIdx = (i + dir + len) % len;
-    onChange(renders.items[nextIdx].id);
+    onChange(list[nextIdx].id);
   };
 
   const down = (ev: React.MouseEvent) => {
@@ -68,11 +69,11 @@ export default function RenderPanel({ current, onChange }: { current: string; on
   };
 
   return (
-    <section className="tourbar renderbar" aria-label="Renders">
+    <section className="tourbar renderbar" aria-label={label}>
       <button
         type="button"
         className="arrow"
-        aria-label="Previous renders"
+        aria-label={`Previous ${label.toLowerCase()}`}
         onClick={() => step(-1)}
       >
         <span className="mask left" aria-hidden="true" />
@@ -86,7 +87,7 @@ export default function RenderPanel({ current, onChange }: { current: string; on
         onMouseUp={up}
         onMouseLeave={up}
       >
-        {renders.items.map((r) => (
+        {list.map((r) => (
           <button
             key={r.id}
             type="button"
@@ -104,7 +105,7 @@ export default function RenderPanel({ current, onChange }: { current: string; on
       <button
         type="button"
         className="arrow"
-        aria-label="Next renders"
+        aria-label={`Next ${label.toLowerCase()}`}
         onClick={() => step(1)}
       >
         <span className="mask right" aria-hidden="true" />

@@ -57,7 +57,7 @@
       "label": "Amenities",
       "href": "/amenities",
       "image": "/images/amenities.webp",
-      "active": false
+      "active": true
     },
     {
       "number": "06",
@@ -127,7 +127,20 @@
     ]
   },
   "amenities": {
-    "background": "/images/amenities.webp"
+    "items": [
+      {
+        "id": "2-lobby_01",
+        "label": "Lobby"
+      },
+      {
+        "id": "0-cafe_01",
+        "label": "Cafe"
+      },
+      {
+        "id": "1-gym_01",
+        "label": "Gym"
+      }
+    ]
   },
   "floorPlan": {
     "background": "/images/elevation.webp",
