@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 const isProd = process.env.NODE_ENV === 'production';
 // `npm run build:static` writes a server-free site to out/; the default build is unchanged (Vercel).
-const isStatic = process.env.npm_lifecycle_event === 'build:static';
+const isStatic = process.env.npm_lifecycle_event === 'build:static' || process.env.STATIC_EXPORT === '1';
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
